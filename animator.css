@@ -1,0 +1,523 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* Drawing library: dropdown of saved drawings + new-drawing button. */
+.library-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+  flex-shrink: 0;
+}
+
+.library-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  color: #e8d8b0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12px;
+}
+
+.drawing-select {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid #4a4a8a;
+  background: #0d0d1a;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(60cqw, 60cqh);
+  height: min(60cqw, 60cqh);
+  /* Clip any stroke that would paint past the fabric square. */
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* ── Playback / shape controls (top-left of the animation pane) ─────────── */
+
+.anim-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 8px;
+  max-width: 130px;
+  background: rgba(10, 10, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  backdrop-filter: blur(6px);
+}
+
+.shape-slider-label,
+.speed-slider-label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  color: #ffffff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.shape-slider-label span,
+.speed-slider-label span {
+  color: #ffffff;
+}
+
+.shape-slider,
+.speed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 110px;
+  height: 18px; /* hit area only; the visible line is 4px via the track */
+  border-radius: 0;
+  outline: none;
+  cursor: pointer;
+  --fill: 0%;
+  background: transparent;
+}
+
+/* Thin white line; pink/yellow fills that same 4px line as you drag. */
+.shape-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ffd6e7 0%,
+    #ffd6e7 var(--fill),
+    #ffffff var(--fill),
+    #ffffff 100%
+  );
+}
+
+.speed-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ffe566 0%,
+    #ffe566 var(--fill),
+    #ffffff var(--fill),
+    #ffffff 100%
+  );
+}
+
+.shape-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ffd6e7 0%,
+    #ffd6e7 var(--fill),
+    #ffffff var(--fill),
+    #ffffff 100%
+  );
+  border: none;
+}
+
+.speed-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ffe566 0%,
+    #ffe566 var(--fill),
+    #ffffff var(--fill),
+    #ffffff 100%
+  );
+  border: none;
+}
+
+/* Heart / bee thumbs — webkit and moz rules must stay separate or browsers
+   drop the whole rule and the icons disappear. */
+.shape-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff69b4' d='M12 21s-6.7-4.35-9.33-7.6C.8 11.2 1.1 7.7 3.6 6.1c1.9-1.2 4.4-.7 5.7 1.1L12 10l2.7-2.8c1.3-1.8 3.8-2.3 5.7-1.1 2.5 1.6 2.8 5.1.93 7.3C18.7 16.65 12 21 12 21z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='13' rx='5' ry='6.5' fill='%23f5c542'/%3E%3Cpath d='M7.4 10c-2-1.2-3.8-.5-4.3.6-.4.7.2 1.4 1.3 1.9 1.2.5 2.7.4 3.1-.3.2-.5-.1-1.3 0-2.2zM16.6 10c2-1.2 3.8-.5 4.3.6.4.7-.2 1.4-1.3 1.9-1.2.5-2.7.4-3.1-.3-.2-.5.1-1.3 0-2.2z' fill='%23e8f6ff'/%3E%3Cpath d='M9.4 9.5h5.2M9.4 13h5.2M9.4 16.5h5.2' stroke='%233a2a10' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='10.3' cy='7' r='.8' fill='%23222222'/%3E%3Ccircle cx='13.7' cy='7' r='.8' fill='%23222222'/%3E%3Cpath d='M12 5.2V3.4' stroke='%23222222' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+
+.shape-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff69b4' d='M12 21s-6.7-4.35-9.33-7.6C.8 11.2 1.1 7.7 3.6 6.1c1.9-1.2 4.4-.7 5.7 1.1L12 10l2.7-2.8c1.3-1.8 3.8-2.3 5.7-1.1 2.5 1.6 2.8 5.1.93 7.3C18.7 16.65 12 21 12 21z'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+
+.speed-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='13' rx='5' ry='6.5' fill='%23f5c542'/%3E%3Cpath d='M7.4 10c-2-1.2-3.8-.5-4.3.6-.4.7.2 1.4 1.3 1.9 1.2.5 2.7.4 3.1-.3.2-.5-.1-1.3 0-2.2zM16.6 10c2-1.2 3.8-.5 4.3.6.4.7-.2 1.4-1.3 1.9-1.2.5-2.7.4-3.1-.3-.2-.5.1-1.3 0-2.2z' fill='%23e8f6ff'/%3E%3Cpath d='M9.4 9.5h5.2M9.4 13h5.2M9.4 16.5h5.2' stroke='%233a2a10' stroke-width='1.3' stroke-linecap='round'/%3E%3Ccircle cx='10.3' cy='7' r='.8' fill='%23222222'/%3E%3Ccircle cx='13.7' cy='7' r='.8' fill='%23222222'/%3E%3Cpath d='M12 5.2V3.4' stroke='%23222222' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+
+
+/* ── Textile studio (optional Phase 3 mode) ─────────────────────────────── */
+
+.studio-toggle {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 184, 109, 0.45);
+  background: rgba(26, 15, 10, 0.75);
+  color: #e8b86d;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+.app.code-hidden .studio-toggle { left: 48px; }
+.studio-toggle:hover { background: rgba(60, 30, 18, 0.9); }
+
+.studio-panel {
+  position: absolute;
+  right: 8px;
+  top: 78px;
+  z-index: 6;
+  width: 148px;
+  max-height: calc(100% - 96px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(232, 184, 109, 0.35);
+  background: rgba(12, 10, 18, 0.82);
+  backdrop-filter: blur(6px);
+  color: #f3e6d0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 10px;
+}
+
+.studio-title {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #e8b86d;
+}
+
+.studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-select,
+.studio-slider {
+  width: 100%;
+}
+
+.studio-select {
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid #4a4a8a;
+  background: #0d0d1a;
+  color: #e8d8b0;
+  font-size: 10px;
+}
+
+.studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.studio-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #5c4030;
+}
+
+.studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #e8b86d;
+  border: none;
+}
+
+.studio-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #5c4030;
+  border: none;
+}
+
+.studio-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e8b86d;
+  border: none;
+}
+
+.studio-chip {
+  align-self: flex-start;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 184, 109, 0.4);
+  background: rgba(40, 28, 18, 0.8);
+  color: #f3e6d0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 10px;
+  cursor: pointer;
+}
+.studio-chip:hover { background: rgba(70, 45, 28, 0.95); }
+
+.studio-done {
+  margin-top: 4px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(232, 184, 109, 0.55);
+  background: rgba(90, 55, 28, 0.92);
+  color: #f7e7c8;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+.studio-done:hover { background: rgba(120, 75, 36, 0.95); }
+
+.outfit-chrome {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+}
+.app.code-hidden .outfit-chrome { left: 48px; }
