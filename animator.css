@@ -179,7 +179,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a0a14;
+  background: var(--animator-preview-bg, #0a0a14);
   container-type: size;
 }
 
@@ -209,6 +209,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   z-index: 10;
 }
 
+/* Wrapper keeps optional silk-weave overlays aligned to the canvas square. */
+.fabric-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* A centred square that fits the (possibly non-square) animation area. Give your
    <canvas> this class, so that drawings aren't stretched. */
 .canvas {
@@ -217,6 +226,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   /* Clip any stroke that would paint past the fabric square. */
   overflow: hidden;
   border-radius: 4px;
+}
+
+/* Animator (non-studio): full-pane background, no visible square frame. */
+.app:not(.studio-fullscreen) .canvas {
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+}
+.app:not(.studio-fullscreen) .fabric-stage {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ── Playback / shape controls (top-left of the animation pane) ─────────── */
@@ -232,11 +253,120 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   align-items: stretch;
   gap: 5px;
   padding: 6px 8px;
-  max-width: 130px;
+  max-width: 150px;
   background: rgba(10, 10, 20, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 7px;
   backdrop-filter: blur(6px);
+}
+
+.canvas-color-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.canvas-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.canvas-color-label {
+  color: #ffffff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 10px;
+  line-height: 1.15;
+  flex: 1;
+}
+.canvas-color-swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #222;
+}
+.canvas-color-swatch-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.canvas-color-reset {
+  margin-top: 2px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eef8;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 10px;
+  cursor: pointer;
+}
+.canvas-color-reset:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Floating Canva-style picker (mounted on document.body) */
+.animator-color-picker {
+  width: 240px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(18, 18, 28, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  color: #e8eef8;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+}
+.animator-color-picker .cp-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.animator-color-picker .cp-wheel,
+.animator-color-picker .cp-sv {
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.animator-color-picker .cp-sv {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.animator-color-picker .cp-meta {
+  margin-top: 8px;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.animator-color-picker .cp-preview {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+.animator-color-picker .cp-hex-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #c8d0e0;
+}
+.animator-color-picker .cp-hex {
+  width: 88px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #0d0d1a;
+  color: #e8eef8;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
 }
 
 .shape-slider-label,
@@ -383,6 +513,207 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 
 /* ── Textile studio (optional Phase 3 mode) ─────────────────────────────── */
 
+/* Full-screen dress-up mode: keep code column mounted but collapsed. */
+.app.studio-fullscreen .code-col {
+  width: 0;
+  min-width: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.app.studio-fullscreen .canvas-area {
+  flex: 1;
+  width: 100%;
+  background: #c8b48e;
+}
+.app.studio-fullscreen .fabric-stage {
+  position: relative;
+  width: min(78cqmin, 78%);
+  height: min(78cqmin, 78%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.app.studio-fullscreen .canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  box-shadow:
+    0 10px 28px rgba(60, 40, 20, 0.22),
+    inset 0 0 0 1px rgba(120, 90, 50, 0.18);
+}
+/* Final occasion: wide immersive landscape (not a square photo booth). */
+.app.studio-fullscreen.studio-reveal {
+  background: #1a1820;
+}
+.app.studio-fullscreen.studio-reveal .canvas-area {
+  background: #1a1820;
+}
+.app.studio-fullscreen.studio-reveal .fabric-stage {
+  width: min(96vw, 1180px);
+  height: min(88vh, 720px);
+  max-width: 96%;
+  max-height: 90%;
+}
+.app.studio-fullscreen.studio-reveal .canvas {
+  border-radius: 10px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 230, 180, 0.12);
+}
+/* Silk weave veil only on the fabric-design canvas (not on the girl's face). */
+.app.studio-fullscreen.studio-fabric:not(.studio-intro-open) .fabric-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 250, 240, 0.22) 0px,
+      rgba(255, 250, 240, 0.22) 1px,
+      transparent 1px,
+      transparent 2px,
+      rgba(70, 48, 28, 0.14) 2px,
+      rgba(70, 48, 28, 0.14) 3px,
+      transparent 3px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 252, 245, 0.18) 0px,
+      rgba(255, 252, 245, 0.18) 1px,
+      transparent 1px,
+      transparent 2px,
+      rgba(80, 55, 30, 0.12) 2px,
+      rgba(80, 55, 30, 0.12) 3px,
+      transparent 3px,
+      transparent 5px
+    );
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+/* Hide design canvas during welcome so unfinished loom shows instead of patterns. */
+.app.studio-fullscreen.studio-intro-open .fabric-stage {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Shared loom backdrop (welcome + customization). */
+.studio-loom-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(255, 250, 240, 0.28), transparent 55%),
+    linear-gradient(180deg, #d4c29a 0%, #c8b48e 48%, #bda880 100%);
+}
+.studio-loom-rail {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  height: 13px;
+  z-index: 3;
+  border-radius: 7px;
+  background:
+    linear-gradient(
+      180deg,
+      #c4a06a 0%,
+      #b8925c 22%,
+      #d4b07a 48%,
+      #a67c48 78%,
+      #8f6a3c 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 210, 0.4),
+    inset 0 -1px 2px rgba(90, 60, 30, 0.22),
+    0 2px 6px rgba(80, 55, 30, 0.12);
+}
+.studio-loom-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.55;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 48px,
+      rgba(110, 75, 40, 0.28) 48px,
+      rgba(110, 75, 40, 0.28) 52px,
+      transparent 52px,
+      transparent 100px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(255, 240, 210, 0.12) 2px,
+      rgba(255, 240, 210, 0.12) 3px
+    );
+}
+.studio-loom-rail-top { top: 18px; }
+.studio-loom-rail-bottom { bottom: 18px; }
+
+.studio-loom-warp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  transform-origin: top center;
+  overflow: hidden;
+}
+.app.studio-intro-open .studio-loom-warp {
+  animation: studio-warp-stretch 1.4s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+}
+.studio-loom-layer {
+  position: absolute;
+  inset: 0;
+  background-image: url("./loom-welcome.png?v=9");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+}
+.studio-loom-img-back {
+  filter: blur(1.8px) saturate(0.9) brightness(1.04);
+  opacity: 0.55;
+  transform: scale(1.04);
+  background-position: 3% top;
+}
+.studio-loom-img-mid {
+  opacity: 0.96;
+  filter: saturate(0.92) contrast(0.96);
+}
+.studio-loom-front {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 252, 245, 0) 0px,
+      rgba(255, 250, 240, 0.18) 1px,
+      rgba(255, 252, 245, 0) 2px,
+      transparent 2px,
+      transparent 8px
+    );
+  opacity: 0.28;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.studio-loom-accents {
+  display: none;
+}
+
 .studio-toggle {
   position: absolute;
   top: 10px;
@@ -400,124 +731,495 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .app.code-hidden .studio-toggle { left: 48px; }
 .studio-toggle:hover { background: rgba(60, 30, 18, 0.9); }
 
+.studio-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.studio-shell > * {
+  pointer-events: auto;
+}
+
+/* Welcome overlay: translucent so the shared loom backdrop shows through. */
+.studio-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: transparent;
+}
+@keyframes studio-warp-stretch {
+  0% {
+    transform: scaleY(0.04);
+    opacity: 0;
+    filter: blur(2px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0.4px);
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.studio-intro-card {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 92%);
+  text-align: center;
+  padding: 34px 32px 28px;
+  border-radius: 18px;
+  border: 1px solid rgba(184, 150, 96, 0.45);
+  background: linear-gradient(180deg, #fffaf0 0%, #f6ead0 100%);
+  box-shadow: 0 16px 40px rgba(120, 90, 50, 0.16);
+  color: #5a4630;
+  font-family: "Cormorant Garamond", "Padauk", "Times New Roman", serif;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: studio-card-fade 0.75s ease-out 0.95s forwards;
+}
+@keyframes studio-card-fade {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.studio-intro-title {
+  margin-top: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #5a4630;
+}
+.studio-intro-my {
+  margin-top: 8px;
+  font-family: "Padauk", serif;
+  font-size: 28px;
+  line-height: 1.35;
+  color: #a67c3a;
+}
+.studio-intro-body {
+  margin-top: 14px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 20px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: #7a6348;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .studio-intro-body {
+    white-space: normal;
+  }
+}
+.studio-intro-start {
+  margin-top: 22px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 150, 96, 0.55);
+  background: linear-gradient(180deg, #f3e0b8 0%, #e4c78a 100%);
+  color: #4a3824;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-intro-start:hover {
+  background: linear-gradient(180deg, #f7e6c4 0%, #ebcf96 100%);
+}
+
+.studio-back {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 9;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 150, 96, 0.5);
+  background: rgba(255, 248, 232, 0.94);
+  color: #6a5438;
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+.studio-back:hover { background: #fff3d9; }
+
 .studio-panel {
   position: absolute;
-  right: 8px;
-  top: 78px;
+  right: 16px;
+  top: 64px;
   z-index: 6;
-  width: 148px;
-  max-height: calc(100% - 96px);
+  width: min(260px, 38%);
+  max-height: calc(100% - 86px);
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 7px 8px;
-  border-radius: 7px;
-  border: 1px solid rgba(232, 184, 109, 0.35);
-  background: rgba(12, 10, 18, 0.82);
-  backdrop-filter: blur(6px);
-  color: #f3e6d0;
-  font-family: "Times New Roman", Times, serif;
-  font-size: 10px;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(184, 150, 96, 0.4);
+  background: rgba(255, 250, 240, 0.94);
+  backdrop-filter: blur(8px);
+  color: #5a4630;
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  font-size: 14px;
+  box-shadow: 0 10px 28px rgba(120, 90, 50, 0.12);
+}
+.app:not(.studio-fullscreen) .studio-panel {
+  width: 180px;
+  top: 78px;
+  right: 8px;
+  font-size: 11px;
+  padding: 8px 10px;
+  gap: 8px;
 }
 
 .studio-title {
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  color: #e8b86d;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8a6a38;
 }
 
 .studio-field {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+.studio-slider-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.studio-label {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  color: #6a5438;
+}
+.studio-label-sm {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 12px;
+  color: #8a7350;
+  margin-top: 4px;
 }
 
-.studio-select,
-.studio-slider {
-  width: 100%;
+.studio-pattern-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
 }
+.studio-pattern-chip {
+  flex: 1;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 150, 96, 0.45);
+  background: #fff8ea;
+  color: #6a5438;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+.studio-pattern-chip.is-selected {
+  border-color: #c9a227;
+  background: #f0dfb0;
+  color: #4a3824;
+}
+.studio-pattern-chip:hover { border-color: #c9a227; }
 
-.studio-select {
-  padding: 2px 4px;
-  border-radius: 3px;
-  border: 1px solid #4a4a8a;
-  background: #0d0d1a;
-  color: #e8d8b0;
-  font-size: 10px;
+.studio-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.studio-swatch-row-sm {
+  gap: 6px;
+}
+.studio-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  padding: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.studio-swatch-row-sm .studio-swatch {
+  width: 16px;
+  height: 16px;
+}
+.studio-swatch.is-selected {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+  border-color: #fff;
+}
+.studio-swatch:hover { transform: scale(1.06); }
+
+.studio-thread-active {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+.studio-thread-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(184, 150, 96, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1px rgba(120, 90, 50, 0.12);
+}
+.studio-thread-dot span {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 11px;
+  color: #1a1210;
+  background: rgba(255, 248, 235, 0.72);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .studio-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 12px;
+  width: 100%;
+  height: 16px;
   background: transparent;
   cursor: pointer;
 }
 
 .studio-slider::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: #5c4030;
+  background: linear-gradient(
+    to right,
+    #c9a227 0%,
+    #c9a227 var(--fill, 50%),
+    #ead9b0 var(--fill, 50%),
+    #ead9b0 100%
+  );
 }
 
 .studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   margin-top: -4px;
   border-radius: 50%;
-  background: #e8b86d;
-  border: none;
+  background: #f7e7c8;
+  border: 1px solid #8a6a4a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .studio-slider::-moz-range-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: #5c4030;
+  background: #e8d5d8;
   border: none;
 }
 
 .studio-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: #e8b86d;
-  border: none;
+  background: #f7e7c8;
+  border: 1px solid #8a6a4a;
 }
-
-.studio-chip {
-  align-self: flex-start;
-  padding: 2px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(232, 184, 109, 0.4);
-  background: rgba(40, 28, 18, 0.8);
-  color: #f3e6d0;
-  font-family: "Times New Roman", Times, serif;
-  font-size: 10px;
-  cursor: pointer;
-}
-.studio-chip:hover { background: rgba(70, 45, 28, 0.95); }
 
 .studio-done {
   margin-top: 4px;
   width: 100%;
-  padding: 5px 6px;
-  border-radius: 6px;
-  border: 1px solid rgba(232, 184, 109, 0.55);
-  background: rgba(90, 55, 28, 0.92);
-  color: #f7e7c8;
-  font-family: "Times New Roman", Times, serif;
-  font-size: 11px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 150, 96, 0.55);
+  background: linear-gradient(180deg, #f3e0b8 0%, #e4c78a 100%);
+  color: #4a3824;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 15px;
   cursor: pointer;
 }
-.studio-done:hover { background: rgba(120, 75, 36, 0.95); }
+.studio-done:hover {
+  background: linear-gradient(180deg, #f7e6c4 0%, #ebcf96 100%);
+}
 
 .outfit-chrome {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.outfit-chrome > * {
+  pointer-events: auto;
+}
+.outfit-chrome .studio-back {
+  top: 12px;
+  left: 12px;
+}
+.outfit-chrome .outfit-change {
+  top: 12px;
+  left: 168px;
+  position: absolute;
+}
+.outfit-chrome .outfit-restyle {
+  top: 12px;
+  left: 300px;
+  position: absolute;
+}
+.outfit-chrome .outfit-refabric {
+  top: 12px;
+  left: 390px;
+  position: absolute;
+}
+.outfit-replay {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid rgba(184, 150, 96, 0.55);
+  background: linear-gradient(180deg, #f3e0b8 0%, #e4c78a 100%);
+  color: #4a3824;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 15px;
+  cursor: pointer;
+  z-index: 7;
+}
+.outfit-replay:hover {
+  background: linear-gradient(180deg, #f7e6c4 0%, #ebcf96 100%);
+}
+
+.studio-nav-back {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #8a6a38;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.studio-pattern-wrap {
+  flex-wrap: wrap;
+}
+.studio-done.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.destination-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(184, 150, 96, 0.4);
+  background: #fff8ea;
+  color: #5a4630;
+  font-family: "Cormorant Garamond", serif;
+  text-align: left;
+  cursor: pointer;
+}
+.destination-card.is-selected {
+  border-color: #c9a227;
+  background: #f0dfb0;
+}
+.destination-card-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.destination-card-blurb {
+  font-size: 12px;
+  color: #8a7350;
+}
+
+.outfit-speech {
+  position: absolute;
+  /* left/top set each frame from the heroine's head (canvas.mjs) */
+  top: 28%;
+  left: 51%;
+  max-width: min(240px, 36%);
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 184, 109, 0.55);
+  background: rgba(255, 248, 235, 0.95);
+  color: #4a3728;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translate(-50%, calc(-100% - 10px)) scale(0.96);
+  pointer-events: none;
   z-index: 6;
 }
-.app.code-hidden .outfit-chrome { left: 48px; }
+.outfit-speech.is-visible {
+  animation: outfit-speech-in 0.55s ease-out forwards;
+}
+.outfit-speech::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  top: auto;
+  transform: translateX(-50%);
+  border-width: 10px 8px 0 8px;
+  border-style: solid;
+  border-color: rgba(255, 248, 235, 0.95) transparent transparent transparent;
+}
+
+.outfit-sparkles {
+  position: absolute;
+  inset: 8% 12% 18% 12%;
+  pointer-events: none;
+}
+.sparkle {
+  position: absolute;
+  color: #e8b86d;
+  font-size: 16px;
+  opacity: 0;
+}
+.studio-reveal .outfit-sparkles .sparkle {
+  animation: outfit-sparkle 1.8s ease-in-out infinite;
+}
+.sparkle.s1 { top: 12%; left: 18%; animation-delay: 0.1s; }
+.sparkle.s2 { top: 22%; right: 16%; animation-delay: 0.35s; font-size: 20px; }
+.sparkle.s3 { top: 48%; left: 10%; animation-delay: 0.5s; }
+.sparkle.s4 { top: 58%; right: 12%; animation-delay: 0.65s; font-size: 14px; }
+.sparkle.s5 { top: 8%; left: 48%; animation-delay: 0.25s; }
+.sparkle.s6 { bottom: 22%; left: 28%; animation-delay: 0.8s; font-size: 18px; }
+
+@keyframes outfit-speech-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 2px)) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 10px)) scale(1);
+  }
+}
+@keyframes outfit-sparkle {
+  0%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1.15) rotate(12deg); }
+  70% { opacity: 0.55; transform: scale(0.9) rotate(-8deg); }
+}
